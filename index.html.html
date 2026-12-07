@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VECTOR MATRIX X | Math Expo 2K26</title>
+<style>
+:root{--bg:#071426;--panel:#10243d;--panel2:#132d4b;--line:#294665;--text:#edf5ff;--muted:#a8bdd5;--blue:#55a7ff;--pink:#ff6fae;--green:#56d6a0;--gold:#ffd166}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top right,#12345a 0,#071426 42%);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial}
+header{padding:28px 5vw 20px;border-bottom:1px solid var(--line);background:#08182bd9}
+.kicker{color:var(--blue);font-weight:800;letter-spacing:.16em;font-size:.75rem}h1{margin:5px 0;font-size:clamp(2rem,5vw,3.4rem);letter-spacing:.04em}h1 span{color:var(--blue)}header p{color:var(--muted);margin:0}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding:14px 5vw;background:#0b1d32;position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)}
+nav button,.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;padding:9px 13px;cursor:pointer;font-weight:650}nav button.active,nav button:hover,.btn.primary{background:var(--blue);color:#06172a;border-color:var(--blue)}
+main{max-width:1200px;margin:24px auto;padding:0 18px 50px}.tab{display:none}.tab.active{display:block}
+h2{margin:0 0 6px;font-size:1.65rem}.sub{color:var(--muted);margin:0 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}.card{background:linear-gradient(145deg,var(--panel),#0c1d32);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 12px 35px #0002}
+.card h3{margin:0 0 12px;color:#cfe5ff}.fields{display:grid;gap:10px}.matrix{display:grid;gap:7px;max-width:280px;margin:12px 0}.matrix input,.vector input,input[type=number],select{background:#07182b;border:1px solid #365575;color:var(--text);border-radius:8px;padding:9px;min-width:0;width:100%;text-align:center}
+.matrix input{width:100%;min-width:50px}.vector{display:flex;gap:8px;margin:10px 0}.vector input{max-width:85px}
+label{display:block;color:var(--muted);font-size:.88rem;margin-bottom:4px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.result{background:#07182b;border:1px solid #315273;border-radius:12px;padding:13px;margin-top:12px;min-height:45px;overflow-wrap:anywhere}.result strong{color:var(--green)}.muted{color:var(--muted)}.pill{display:inline-block;padding:3px 9px;border-radius:99px;background:#15385b;color:#a9d5ff;font-size:.78rem}
+canvas{width:100%;height:340px;background:#07182b;border:1px solid #315273;border-radius:12px;display:block}
+footer{text-align:center;color:var(--muted);padding:25px;border-top:1px solid var(--line)}
+button:focus,input:focus,select:focus{outline:2px solid var(--blue);outline-offset:2px}
+.math{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:#d9eaff;white-space:pre-wrap}
+@media(max-width:600px){nav{position:static}canvas{height:280px}.card{padding:14px}}
+</style>
+</head>
+<body>
+<header><div class="kicker">MATH EXPO 2K26 · INTERACTIVE SIMULATOR</div><h1>VECTOR <span>MATRIX X</span></h1><p>The Intelligent Mathematical Transformation Simulator · Calculate · Transform · Visualize</p></header>
+<nav id="nav">
+<button class="active" data-tab="home">Overview</button><button data-tab="matrix">Matrix Lab</button><button data-tab="solver">Linear Solver</button><button data-tab="vector">Vector Lab</button><button data-tab="transform">Transformation Lab</button><button data-tab="reverse">Reverse Solver</button><button data-tab="challenge">Challenge Mode</button>
+</nav>
+<main>
+<section id="home" class="tab active">
+<div class="grid">
+<div class="card"><span class="pill">PROJECT OVERVIEW</span><h2>From calculation to visualization.</h2><p>Explore how a matrix transforms a vector. Enter values, calculate the result, and compare the original and transformed vectors on a graph.</p><div class="result math">v′ = Av<br>If A is invertible: v = A⁻¹v′</div></div>
+<div class="card"><h3>Quick demonstration</h3><p class="math">A = [ 2  1 ]    v = [ 3 ]<br>    [ 1  2 ]        [ 1 ]</p><p>Expected output: <strong>[7, 5]ᵀ</strong></p><button class="btn primary" onclick="demo()">Load this example in Vector Lab</button></div>
+<div class="card"><h3>What you can explore</h3><p>• Determinant, inverse, transpose and multiplication<br>• Solve systems in the form Ax = b<br>• 2D and 3D vector transformations<br>• Rotation, scaling, reflection and shear<br>• Reverse transformations and practice challenges</p></div>
+</div>
+</section>
+<section id="matrix" class="tab">
+<h2>Matrix Lab</h2><p class="sub">Enter a square 2×2 or 3×3 matrix and calculate its properties.</p>
+<div class="grid"><div class="card"><h3>Matrix A</h3><label>Matrix size</label><select id="msize" onchange="renderMatrix()"><option value="2">2 × 2</option><option value="3">3 × 3</option></select><div id="matrixA" class="matrix"></div><div class="row"><button class="btn primary" onclick="matrixOps()">Calculate operations</button><button class="btn" onclick="setMatrix([[2,1],[1,2]])">Load example</button></div></div><div class="card"><h3>Results</h3><div id="matrixResult" class="result">Your determinant, inverse and transpose will appear here.</div></div></div>
+</section>
+<section id="solver" class="tab">
+<h2>Linear System Solver</h2><p class="sub">Solve a 2×2 or 3×3 system using Gaussian elimination: Ax = b.</p>
+<div class="grid"><div class="card"><h3>Coefficients A and constants b</h3><label>Number of equations</label><select id="ssize" onchange="renderSystem()"><option value="2">2 equations</option><option value="3">3 equations</option></select><div id="systemA"></div><div class="row"><button class="btn primary" onclick="solveSystem()">Solve Ax = b</button><button class="btn" onclick="systemExample()">Load example</button></div></div><div class="card"><h3>Solution</h3><div id="systemResult" class="result">Enter the coefficients and press Solve.</div></div></div>
+</section>
+<section id="vector" class="tab">
+<h2>Vector Lab</h2><p class="sub">Apply a matrix to a 2D or 3D vector and visualize both vectors from the same origin.</p>
+<div class="grid"><div class="card"><h3>Input values</h3><label>Dimension</label><select id="vsize" onchange="renderVector()"><option value="2">2D</option><option value="3">3D (oblique projection)</option></select><div id="vectorA"></div><div class="row"><button class="btn primary" onclick="calculateVector()">Transform vector</button><button class="btn" onclick="demo()">Load example</button></div><div id="vectorResult" class="result">Enter values to calculate Av.</div></div><div class="card"><h3>Vector visualization</h3><canvas id="plot" width="700" height="420"></canvas><p class="muted"><span style="color:#55a7ff">Blue</span>: original · <span style="color:#ff6fae">Pink</span>: transformed · Green: axes</p></div></div>
+</section>
+<section id="transform" class="tab">
+<h2>Transformation Lab</h2><p class="sub">Choose a common 2D transformation or enter a custom matrix.</p>
+<div class="grid"><div class="card"><h3>Preset transformations</h3><label>Transformation</label><select id="preset"><option value="rotation">Rotation 30°</option><option value="scale">Scaling (2, 1.5)</option><option value="reflect">Reflection across x-axis</option><option value="shear">Shear</option></select><label>Input vector</label><div class="vector"><input id="tx" type="number" value="3" step="any"><input id="ty" type="number" value="1" step="any"></div><button class="btn primary" onclick="runPreset()">Apply transformation</button><div id="presetResult" class="result">Select a preset and apply it.</div></div><div class="card"><h3>Transformation graph</h3><canvas id="plot2" width="700" height="420"></canvas></div></div>
+</section>
+<section id="reverse" class="tab">
+<h2>Reverse Solver</h2><p class="sub">Recover v from v′ when the matrix is invertible.</p>
+<div class="grid"><div class="card"><h3>Matrix and transformed vector</h3><div id="reverseInputs"></div><button class="btn primary" onclick="reverseSolve()">Recover original vector</button><div class="result" id="reverseResult">Enter a 2×2 matrix and transformed vector.</div></div><div class="card"><h3>Key idea</h3><p class="math">v = A⁻¹v′</p><p>If det(A) ≠ 0, the inverse exists. If det(A) = 0, the matrix is singular and there is no unique inverse.</p></div></div>
+</section>
+<section id="challenge" class="tab">
+<h2>Challenge Mode</h2><p class="sub">Practice matrix multiplication with a generated question.</p>
+<div class="card"><h3 id="question">Find A × v for A = [[2,1],[1,2]] and v = [3,1]ᵀ.</h3><div class="vector"><input id="ans1" type="number" placeholder="First component"><input id="ans2" type="number" placeholder="Second component"></div><div class="row"><button class="btn primary" onclick="checkAnswer()">Check answer</button><button class="btn" onclick="newChallenge()">New challenge</button></div><div id="challengeResult" class="result">Enter your answer.</div></div>
+</section>
+</main>
+<footer>VECTOR MATRIX X · MATH EXPO 2K26 · Runs locally in your browser — no backend required.</footer>
+<script>
+const $=id=>document.getElementById(id);
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active');if(b.dataset.tab==='vector'||b.dataset.tab==='transform') redrawLast();}));
+function matInputs(container,n,vals){let el=$(container);el.innerHTML='';let g=document.createElement('div');g.className='matrix';g.style.gridTemplateColumns=`repeat(${n},1fr)`;for(let i=0;i<n;i++)for(let j=0;j<n;j++){let x=document.createElement('input');x.type='number';x.step='any';x.value=vals?.[i]?.[j]??(i===j?1:0);x.id=container+'_'+i+'_'+j;g.appendChild(x)}el.appendChild(g)}
+function readMat(container,n){return Array.from({length:n},(_,i)=>Array.from({length:n},(_,j)=>Number($(container+'_'+i+'_'+j).value)))}
+function vectorInputs(container,n,vals){let el=$(container);el.innerHTML='<label>Vector components</label><div class="vector">'+Array.from({length:n},(_,i)=>`<input type="number" step="any" id="${container}_${i}" value="${vals?.[i]??(i===0?3:i===1?1:0)}">`).join('')+'</div><label>Transformation matrix</label>';let g=document.createElement('div');g.className='matrix';g.style.gridTemplateColumns=`repeat(${n},1fr)`;for(let i=0;i<n;i++)for(let j=0;j<n;j++){let x=document.createElement('input');x.type='number';x.step='any';x.value=i===j?1:0;x.id=container+'_m_'+i+'_'+j;g.appendChild(x)}el.appendChild(g)}
+function readVec(c,n){return Array.from({length:n},(_,i)=>Number($(c+'_'+i).value))}
+function readVMat(c,n){return Array.from({length:n},(_,i)=>Array.from({length:n},(_,j)=>Number($(c+'_m_'+i+'_'+j).value)))}
+function mul(A,v){return A.map(r=>r.reduce((s,x,j)=>s+x*v[j],0))}
+function det(A){if(A.length===1)return A[0][0];if(A.length===2)return A[0][0]*A[1][1]-A[0][1]*A[1][0];return A[0][0]*(A[1][1]*A[2][2]-A[1][2]*A[2][1])-A[0][1]*(A[1][0]*A[2][2]-A[1][2]*A[2][0])+A[0][2]*(A[1][0]*A[2][1]-A[1][1]*A[2][0])}
+function inverse(A){let n=A.length,M=A.map((r,i)=>[...r,...Array.from({length:n},(_,j)=>i===j?1:0)]);for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;if(Math.abs(M[p][c])<1e-10)return null;[M[p],M[c]]=[M[c],M[p]];let q=M[c][c];M[c]=M[c].map(x=>x/q);for(let r=0;r<n;r++)if(r!==c){q=M[r][c];M[r]=M[r].map((x,j)=>x-q*M[c][j])}}return M.map(r=>r.slice(n))}
+function fmt(x){return Number(x.toFixed(4)).toString()}function fmtM(A){return '['+A.map(r=>'['+r.map(fmt).join(', ')+']').join(', ')+']'}
+function renderMatrix(){matInputs('matrixA',Number($('msize').value),[[2,1],[1,2]])}
+function setMatrix(A){$('msize').value=A.length;renderMatrix();A.forEach((r,i)=>r.forEach((x,j)=>$('matrixA_'+i+'_'+j).value=x))}
+function matrixOps(){let n=Number($('msize').value),A=readMat('matrixA',n),d=det(A),I=inverse(A),T=A[0].map((_,j)=>A.map(r=>r[j]));$('matrixResult').innerHTML=`<strong>Determinant:</strong> ${fmt(d)}<br><strong>Transpose:</strong><div class="math">${fmtM(T)}</div><strong>Inverse:</strong><div class="math">${I?fmtM(I):'Does not exist (singular matrix)'}</div>`}
+function renderSystem(){let n=Number($('ssize').value),el=$('systemA');el.innerHTML='';let g=document.createElement('div');g.className='matrix';g.style.gridTemplateColumns=`repeat(${n+1},1fr)`;for(let i=0;i<n;i++)for(let j=0;j<n+1;j++){let x=document.createElement('input');x.type='number';x.step='any';x.value= j===n?(i===0?7:i===1?5:0):(i===j?2:(Math.abs(i-j)===1?1:0));x.id=`s_${i}_${j}`;g.appendChild(x)}el.appendChild(g);el.insertAdjacentHTML('beforeend','<p class="muted">Last column contains constants b.</p>')}
+function solveSystem(){let n=Number($('ssize').value),A=Array.from({length:n},(_,i)=>Array.from({length:n+1},(_,j)=>Number($(`s_${i}_${j}`).value))),M=A.map(r=>r.slice());for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;[M[p],M[c]]=[M[c],M[p]];if(Math.abs(M[c][c])<1e-10){$('systemResult').textContent='No unique solution (matrix is singular or system is dependent/inconsistent).';return}let q=M[c][c];for(let j=c;j<=n;j++)M[c][j]/=q;for(let r=0;r<n;r++)if(r!==c){q=M[r][c];for(let j=c;j<=n;j++)M[r][j]-=q*M[c][j]}}$('systemResult').innerHTML='<strong>Solution:</strong> '+M.map((r,i)=>`x${i+1} = ${fmt(r[n])}`).join(', ')}
+function systemExample(){ $('ssize').value='2';renderSystem();[[2,1,7],[1,2,5]].forEach((r,i)=>r.forEach((x,j)=>$(`s_${i}_${j}`).value=x))}
+let lastV=[3,1],lastOut=[7,5];
+function renderVector(){vectorInputs('vectorA',Number($('vsize').value))}
+function calculateVector(){let n=Number($('vsize').value),A=readVMat('vectorA',n),v=readVec('vectorA',n),out=mul(A,v);lastV=v;lastOut=out;$('vectorResult').innerHTML=`<strong>Av = ${out.map(fmt).join(', ')}</strong><div class="math">Original: [${v.map(fmt).join(', ')}]ᵀ<br>Output: [${out.map(fmt).join(', ')}]ᵀ</div>`;draw('plot',v,out)}
+function draw(id,v,w){let c=$(id),ctx=c.getContext('2d'),W=c.width,H=c.height;ctx.clearRect(0,0,W,H);let n=Math.max(4,...v.map(Math.abs),...w.map(Math.abs))*1.35,s=Math.min(W,H)/(2*n),ox=W/2,oy=H/2;ctx.strokeStyle='#56d6a0';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,oy);ctx.lineTo(W,oy);ctx.moveTo(ox,0);ctx.lineTo(ox,H);ctx.stroke();for(let k=-Math.floor(n);k<=Math.floor(n);k++){ctx.fillStyle='#9bb4ce';ctx.font='12px Arial';ctx.fillText(k,ox+k*s+3,oy+15);ctx.fillText(k,ox+5,oy-k*s-3)}function arrow(a,color){let x=ox+a[0]*s,y=oy-a[1]*s;ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(x,y);ctx.stroke();let ang=Math.atan2(y-oy,x-ox),h=12;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-h*Math.cos(ang-.45),y-h*Math.sin(ang-.45));ctx.lineTo(x-h*Math.cos(ang+.45),y-h*Math.sin(ang+.45));ctx.closePath();ctx.fill()}arrow(v,'#55a7ff');arrow(w,'#ff6fae');}
+function redrawLast(){draw('plot',lastV,lastOut);draw('plot2',lastV,lastOut)}
+function demo(){ $('vsize').value='2';renderVector();[[2,1],[1,2]].forEach((r,i)=>r.forEach((x,j)=>$('vectorA_m_'+i+'_'+j).value=x));$('vectorA_0').value=3;$('vectorA_1').value=1;calculateVector();document.querySelector('[data-tab="vector"]').click()}
+function runPreset(){let t=$('preset').value,x=Number($('tx').value),y=Number($('ty').value),A;if(t==='rotation'){let a=Math.PI/6;A=[[Math.cos(a),-Math.sin(a)],[Math.sin(a),Math.cos(a)]]}if(t==='scale')A=[[2,0],[0,1.5]];if(t==='reflect')A=[[1,0],[0,-1]];if(t==='shear')A=[[1,1],[0,1]];let out=mul(A,[x,y]);lastV=[x,y];lastOut=out;$('presetResult').innerHTML=`<strong>Matrix:</strong><div class="math">${fmtM(A)}</div><strong>Output:</strong> [${out.map(fmt).join(', ')}]ᵀ`;draw('plot2',[x,y],out)}
+function renderReverse(){ $('reverseInputs').innerHTML='<label>Matrix A (2×2)</label><div id="revMat"></div><label>Transformed vector v′</label><div class="vector"><input id="rv0" type="number" value="7"><input id="rv1" type="number" value="5"></div>';matInputs('revMat',2,[[2,1],[1,2]])}
+function reverseSolve(){let A=readMat('revMat',2),I=inverse(A),v=[Number($('rv0').value),Number($('rv1').value)];if(!I){$('reverseResult').textContent='det(A) = 0. The matrix is singular; no unique reverse transformation exists.';return}let out=mul(I,v);$('reverseResult').innerHTML=`<strong>Recovered vector:</strong> [${out.map(fmt).join(', ')}]ᵀ<br>det(A) = ${fmt(det(A))}<div class="math">A⁻¹ = ${fmtM(I)}</div>`}
+let challenge={A:[[2,1],[1,2]],v:[3,1],answer:[7,5]};
+function newChallenge(){let a=1+Math.floor(Math.random()*4),b=Math.floor(Math.random()*3),c=Math.floor(Math.random()*3),d=1+Math.floor(Math.random()*4),x=1+Math.floor(Math.random()*4),y=1+Math.floor(Math.random()*4);challenge={A:[[a,b],[c,d]],v:[x,y],answer:mul([[a,b],[c,d]],[x,y])};$('question').textContent=`Find A × v for A = [[${a},${b}],[${c},${d}]] and v = [${x},${y}]ᵀ.`;$('ans1').value='';$('ans2').value='';$('challengeResult').textContent='Enter your answer.'}
+function checkAnswer(){let a=Number($('ans1').value),b=Number($('ans2').value),ok=Math.abs(a-challenge.answer[0])<1e-8&&Math.abs(b-challenge.answer[1])<1e-8;$('challengeResult').innerHTML=ok?'<strong>Correct! Well done.</strong>':'Not quite. Multiply each row of A by the vector. Try again.'}
+function renderAll(){renderMatrix();renderSystem();renderVector();renderReverse();redrawLast()}
+renderAll();draw('plot',[3,1],[7,5]);draw('plot2',[3,1],[7,5]);
+</script>
+</body></html>
